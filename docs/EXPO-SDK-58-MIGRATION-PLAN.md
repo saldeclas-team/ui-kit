@@ -1,7 +1,7 @@
 # Expo SDK 58 migration + BottomSheet backend review — plan
 
-Status: **approved by the maintainer on 2026-12-22**; execution not started.
-Nothing in this plan has been executed yet.
+Status: **approved by the maintainer on 2026-12-22**. Phase 1 executed the
+same day (see "Phase 1 — outcome"); Phases 2 and 3 not started.
 
 Scope: move the whole monorepo from Expo SDK 57 to Expo SDK 58, adopt the
 dependency versions that ship with it (Reanimated 4.7, Gesture Handler 3,
@@ -318,6 +318,44 @@ previous PR is merged.
    untouched.
 8. After merge: close the superseded Dependabot PRs (section 1.5).
 
+#### Phase 1 — outcome (2026-12-22)
+
+Started the same day instead of 2026-12-29: `expo` 58.1.3 (2026-12-12) pins
+a set in which every version is at least 10 days old, so nothing had to
+wait. `minimumReleaseAge: 10080` moved from Phase 3 into this phase so pnpm
+enforces the rule during the install.
+
+Resolved versions: `expo` 58.1.3, `react-native` 0.88.2, `react` 19.3.0,
+`react-native-reanimated` 4.7.1, `react-native-worklets` 0.13.0,
+`react-native-gesture-handler` 3.3.0, `@expo/ui` 58.1.2, `expo-router`
+58.1.0, `tamagui` 2.7.7, `storybook` 10.6.10, `@storybook/react-native`
+10.7.3, `jest-expo` 58.0.16.
+
+Code changes the upgrade required:
+
+- React Native 0.88 ships its strict TypeScript API. `TextInput` and
+  `ActivityIndicator` are typed as function components, so instance types
+  are now derived with `ComponentRef<typeof X>` (Input, CurrencyInput,
+  Spinner) and those three exports carry an explicit type annotation.
+- `packages/ui-kraken/tsconfig.json` turns `declaration` off for
+  `tsc --noEmit`: story files infer types that reference React Native
+  internals and cannot be emitted as declarations. Declaration errors in
+  shipped code are still caught by `tsup` during `pnpm build`.
+- `tsup` was bundling `expo-web-browser` (and with it `expo-modules-core`)
+  into `dist` — already the case in the published 0.10.0. It is now
+  external and declared as an optional peer, as are `@expo/ui` subpaths and
+  `expo-image-picker`.
+
+Verified: lint, typecheck, 1483 tests with 225 unchanged snapshots, library
+build, `expo export --platform web`, Storybook web build. `expo-doctor`
+passes 19 of 20 checks; the remaining one lists six packages whose newest
+patch is under 7 days old (`expo` 58.1.5, `@expo/ui` 58.2.1, `expo-router`
+58.1.2, `expo-linking`, `expo-splash-screen`, `react-native-worklets`
+0.13.3) — to be bumped once they age past the gate.
+
+Not verified yet (needs a device): iOS and Android development builds,
+on-device Storybook, and the _verify_ rows in section 3.
+
 ### Phase 2 — `feat/bottom-sheet-adopt-expo-ui-58-props`
 
 Section 4.4, end to end, with a minor changeset. Starts only after Phase 1
@@ -325,7 +363,7 @@ is merged (it depends on `@expo/ui` 58).
 
 ### Phase 3 — `chore/deps-tighten-release-age`
 
-1. `minimumReleaseAge: 10080` and update the roadmap comment.
+1. ~~`minimumReleaseAge: 10080`~~ — done in Phase 1.
 2. Fix the Dependabot lockfile failure (or restrict Dependabot to GitHub
    Actions + security updates) and add the `@types/node` major ignore.
 3. Record the maturity rule (2.2) in `AGENTS.md`.
