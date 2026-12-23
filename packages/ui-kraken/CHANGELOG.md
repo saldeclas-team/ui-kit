@@ -1,5 +1,25 @@
 # ui-kraken
 
+## 0.11.0
+
+### Minor Changes
+
+- f978f9c: BottomSheet: adopt what `@expo/ui` 58 exposes, fix `present(index)`, and drop the unused gorhom peers.
+
+  - **`radius` now applies on web.** `BottomSheet` forwards `radius` (default `"lg"`) as the top corner radius of the web sheet. iOS and Android keep the OS-standard shape.
+  - **`bottomSheetColors.background` is honored on iOS.** `@expo/ui` 58 applies it through SwiftUI's `presentationBackground`; no change is needed on your side.
+  - **Fix:** `ref.present(index)` now opens the sheet at that snap point. The index used to be dropped and the sheet always opened at the first snap point.
+  - **Peers:** `@gorhom/bottom-sheet` and `react-native-gesture-handler` are no longer listed as optional peer dependencies. Nothing in the library has imported them since 0.9; you can uninstall them if nothing else in your app needs them.
+  - **Docs:** the `backdrop` and `handle` slots of `bottomSheetColors` are documented as reserved — `@expo/ui` exposes no scrim or handle color on any platform. The web sheet is described as an HTML `<dialog>` (it replaced `vaul` in `@expo/ui` 58). `Input` / `CurrencyInput` no longer point at gorhom's `BottomSheetTextInput`; a plain input works inside `BottomSheet`.
+
+### Patch Changes
+
+- f401993: Align the library with Expo SDK 58 (React Native 0.88, React 19.3, Reanimated 4.7, Gesture Handler 3) and stop bundling optional native peers into `dist`.
+
+  - **Build fix:** `expo-web-browser` was being bundled into `dist` together with `expo-modules-core`. It is now external, like `@expo/ui` and `expo-image-picker`, and is declared as an optional peer dependency. `ExternalLink` still falls back to `Linking.openURL` when it is not installed.
+  - **Types:** `Input`, `CurrencyInput` and `Spinner` derive their ref types with `ComponentRef<typeof …>`, which React Native 0.88's strict TypeScript API requires. The `InputComponent` prop of `Input` and `CurrencyInput` is typed the same way. No runtime change.
+  - **Tested against:** Expo SDK 58.1, React Native 0.88.2, React 19.3.0, `react-native-reanimated` 4.7.1, `@expo/ui` 58.1, Tamagui 2.7.7. Peer dependency ranges are unchanged.
+
 ## 0.10.0
 
 ### Minor Changes
