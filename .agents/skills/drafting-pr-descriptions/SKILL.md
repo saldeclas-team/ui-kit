@@ -13,7 +13,7 @@ Scope of this skill: at the end of an initiative — after the last commit lands
 
 ## Why this exists
 
-The maintainer opens PRs from GitHub Desktop. Every time I finish an initiative and commit, they have to ask "dame el título" / "dame la descripción del PR". That's a wasted round-trip: I have every piece of context I need to draft both the moment the last commit lands.
+The maintainer opens the PR themselves (the AI collaborator pushes the branch, see `AGENTS.md` § Push). Every time I finish an initiative and commit, they have to ask "dame el título" / "dame la descripción del PR". That's a wasted round-trip: I have every piece of context I need to draft both the moment the last commit lands.
 
 The rule this skill encodes: **when an initiative is done and committed, the PR title and body appear in the same message as the "done" report — without the user asking.**
 

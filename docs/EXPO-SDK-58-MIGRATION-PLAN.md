@@ -1,8 +1,8 @@
 # Expo SDK 58 migration + BottomSheet backend review — plan
 
 Status: **approved by the maintainer on 2026-12-22**. Phase 1 executed the
-same day; Phase 2 followed (see the "outcome" notes in section 5). Phase 3
-not started.
+same day and Phases 2 and 3 followed (see the "outcome" notes in section
+5). Device verification and the release are the remaining steps.
 
 Scope: move the whole monorepo from Expo SDK 57 to Expo SDK 58, adopt the
 dependency versions that ship with it (Reanimated 4.7, Gesture Handler 3,
@@ -375,13 +375,37 @@ web, `present(index)` fix, optional peers `@gorhom/bottom-sheet` and
 tests and the library build. Device verification is deferred with the rest
 of the initiative.
 
-### Phase 3 — `chore/deps-tighten-release-age`
+### Phase 3 — `chore/ci-fix-dependabot-and-document-maturity-rule`
 
-1. ~~`minimumReleaseAge: 10080`~~ — done in Phase 1.
-2. Fix the Dependabot lockfile failure (or restrict Dependabot to GitHub
-   Actions + security updates) and add the `@types/node` major ignore.
-3. Record the maturity rule (2.2) in `AGENTS.md`.
-4. Handle #82 and #89 on their own.
+Originally named `chore/deps-tighten-release-age`; renamed because the
+7-day gate already landed in Phase 1.
+
+#### Phase 3 — outcome (2026-12-22)
+
+- **Dependabot.** Two independent reasons no Dependabot PR could go green:
+  npm PRs change `package.json` without regenerating the pnpm 11 lockfile,
+  and workflows triggered by Dependabot cannot read repository secrets
+  (`CODECOV_TOKEN`, `CHROMATIC_PROJECT_TOKEN`). npm version updates are now
+  off (`open-pull-requests-limit: 0`; security updates still open PRs), and
+  GitHub Actions updates keep running monthly with a 7-day cooldown.
+  Regenerating the lockfile from a workflow was rejected: it would run new
+  packages' install scripts with a write token.
+- **`AGENTS.md`.** New § Dependencies (maturity rule, Expo pins, manual
+  update routine, external optional peers, peer ranges). § Push updated:
+  AI collaborators push their own feature branch; the maintainer opens and
+  merges the PR.
+- **Open Dependabot PRs.** #73, #77, #78, #80, #81, #83, #84, #85, #86, #88
+  closed as superseded by Phase 1. #79 (`@types/node` 26) and #89 (jest 30)
+  closed: routine npm bumps are manual now. #82 (`changesets/action` v2)
+  stays open — it touches the OIDC publish path and is reviewed on its own
+  after the release.
+
+Left for the maintainer (repository settings, not code):
+
+- Add `CODECOV_TOKEN` and `CHROMATIC_PROJECT_TOKEN` under Settings →
+  Secrets and variables → Dependabot, so GitHub Actions PRs can pass CI.
+- Branch protection on `main` requires 1 approving review, which a solo
+  maintainer can only bypass. Set it to 0 if that is still the intent.
 
 ### Later initiatives
 
