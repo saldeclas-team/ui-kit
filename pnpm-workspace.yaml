@@ -27,25 +27,19 @@ strictPeerDependencies: false
 #   - socket.dev recommend:         48-72h (2880-4320 min)
 #   - Chainguard (security vendor): 7 days (10080 min)
 #
-# **Ramping up progressively** — we are NOT at 7d yet because the
-# current lockfile has recent Storybook Web + Chromatic + Vite install
-# packages (2026-07-24) with transitive deps still <72h old. Jumping
-# straight to 7d would break `pnpm install --frozen-lockfile` in CI.
+# **Current value: 7 days (10080 min)** — the final target for a library
+# shipping to consumer apps. Reached on 2026-12-22 together with the Expo
+# SDK 58 migration, after ramping 24h (2026-07-24) -> 7d.
 #
-# Roadmap:
-#   1. NOW (2026-07-24): `1440` (24h)   — modest improvement over
-#      pnpm's default, still permits the current lockfile.
-#   2. After 2026-08-01: bump to `4320` (3d — Renovate default). All
-#      Storybook Web / Chromatic install-time packages will have
-#      aged past 3 days by then.
-#   3. After 2026-08-08 (or the next Expo SDK migration event,
-#      whichever is later): bump to `10080` (7d — Chainguard-level).
-#      Final target for a library shipping to consumer apps.
+# Practical effect on Expo upgrades: `expo-doctor` may report patch
+# versions "out of date" for up to a week after Expo publishes them. That
+# is expected; bump them once they have aged past the gate. See
+# docs/EXPO-SDK-58-MIGRATION-PLAN.md section 2.2.
 #
 # To temporarily allow a specific package (e.g. one we vetted
 # manually), use `minimumReleaseAgeExclude: [<package-name>]`. Avoid;
 # always document why in the commit message + AGENTS.md.
-minimumReleaseAge: 1440
+minimumReleaseAge: 10080
 
 # Approve postinstall scripts for known-trusted dependencies.
 allowBuilds:

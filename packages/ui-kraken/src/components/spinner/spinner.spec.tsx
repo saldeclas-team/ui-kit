@@ -1,5 +1,6 @@
 import { render, screen } from "@testing-library/react-native";
 import { createRef } from "react";
+import type { ComponentRef } from "react";
 import type { ActivityIndicator } from "react-native";
 
 import type { SpinnerColors } from "../../tokens/tokens-types";
@@ -144,7 +145,7 @@ describe("Spinner component", () => {
     });
 
     it("forwards ref to the ActivityIndicator element", async () => {
-      const ref = createRef<ActivityIndicator>();
+      const ref = createRef<ComponentRef<typeof ActivityIndicator>>();
       await render(<Spinner ref={ref} testID="s" />);
       expect(ref.current).not.toBeNull();
     });

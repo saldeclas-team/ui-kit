@@ -1,9 +1,11 @@
 import { forwardRef } from "react";
+import type { ComponentRef, ForwardRefExoticComponent, RefAttributes } from "react";
 import { ActivityIndicator } from "react-native";
-import type {
-  ActivityIndicator as ActivityIndicatorRef,
-  ActivityIndicatorProps,
-} from "react-native";
+import type { ActivityIndicatorProps } from "react-native";
+
+// React Native 0.88 types `ActivityIndicator` as a function component, so
+// the instance type has to be derived instead of reusing the component type.
+type ActivityIndicatorRef = ComponentRef<typeof ActivityIndicator>;
 
 import { useUIKit } from "../../provider/use-ui-kit";
 import { resolvePalette } from "../../utils/resolve-palette";
@@ -26,7 +28,9 @@ import type { SpinnerProps, SpinnerSize } from "./spinner-types";
  * we own) flows through the spread. Consumers who need the raw RN
  * API (`animating`, `hidesWhenStopped`) pass them at the callsite.
  */
-export const Spinner = forwardRef<ActivityIndicatorRef, SpinnerProps>(function Spinner(
+export const Spinner: ForwardRefExoticComponent<
+  SpinnerProps & RefAttributes<ActivityIndicatorRef>
+> = forwardRef<ActivityIndicatorRef, SpinnerProps>(function Spinner(
   {
     size = "md",
     spinnerColors,

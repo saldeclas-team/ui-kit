@@ -1,5 +1,5 @@
 import { forwardRef, useCallback, useState } from "react";
-import type { ComponentRef } from "react";
+import type { ComponentRef, ForwardRefExoticComponent, RefAttributes } from "react";
 import { TextInput } from "react-native";
 import type { TextInputProps } from "react-native";
 
@@ -33,7 +33,10 @@ type InputRef = ComponentRef<typeof TextInput>;
  * `@gorhom/bottom-sheet`) when the input renders inside a bottom
  * sheet.
  */
-export const Input = forwardRef<InputRef, InputProps>(function Input(
+export const Input: ForwardRefExoticComponent<InputProps & RefAttributes<InputRef>> = forwardRef<
+  InputRef,
+  InputProps
+>(function Input(
   {
     value,
     onChangeText,

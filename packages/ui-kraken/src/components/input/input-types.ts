@@ -1,4 +1,4 @@
-import type { ComponentType, ReactNode, Ref } from "react";
+import type { ComponentRef, ComponentType, ReactNode, Ref } from "react";
 import type { TextInput, TextInputProps } from "react-native";
 
 import type { InputColors } from "../../tokens/tokens-types";
@@ -64,7 +64,7 @@ export interface InputProps extends Omit<TextInputProps, "style"> {
    * consumers can pass either a plain functional component or a
    * `forwardRef`-based one.
    */
-  InputComponent?: ComponentType<TextInputProps & { ref?: Ref<TextInput> }>;
+  InputComponent?: ComponentType<TextInputProps & { ref?: Ref<ComponentRef<typeof TextInput>> }>;
   /**
    * Per-instance color override. Missing slots fall through to the
    * provider-resolved palette. Enables brand-color inputs without
