@@ -1,4 +1,4 @@
-import type { ComponentType, ReactNode, Ref } from "react";
+import type { ComponentRef, ComponentType, ReactNode, Ref } from "react";
 import type { TextInput, TextInputProps } from "react-native";
 
 import type { CurrencyInputColors } from "../../tokens/tokens-types";
@@ -79,7 +79,7 @@ export interface CurrencyInputProps extends Omit<
    * Pass `BottomSheetTextInput` from `@gorhom/bottom-sheet` when the
    * input renders inside a bottom sheet.
    */
-  InputComponent?: ComponentType<TextInputProps & { ref?: Ref<TextInput> }>;
+  InputComponent?: ComponentType<TextInputProps & { ref?: Ref<ComponentRef<typeof TextInput>> }>;
   /**
    * Per-instance color override. Missing slots fall through to the
    * provider-resolved palette.

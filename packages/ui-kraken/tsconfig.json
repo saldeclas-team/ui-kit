@@ -3,6 +3,8 @@
   "compilerOptions": {
     "outDir": "./dist",
     "rootDir": "./src",
+    "declaration": false,
+    "declarationMap": false,
     "lib": ["ES2022", "DOM"],
     "types": ["jest", "node"]
   },
