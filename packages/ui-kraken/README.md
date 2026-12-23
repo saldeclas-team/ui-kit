@@ -36,13 +36,12 @@ yarn add ui-kraken tamagui react-native-reanimated
 
 **Optional** — install only when using the corresponding component:
 
-| Package                        | Needed by                                                                                 |
-| ------------------------------ | ----------------------------------------------------------------------------------------- |
-| `react-native-web` `>=0.19.0`  | Web target only.                                                                          |
-| `@expo/ui`                     | `SelectNative`, `SegmentedControl` (iOS), `DatePicker`, `DateRangePicker`, `BottomSheet`. |
-| `@gorhom/bottom-sheet`         | Legacy gorhom-backed sheet path (being phased out).                                       |
-| `react-native-gesture-handler` | Transitive dep of `@gorhom/bottom-sheet`.                                                 |
-| `expo-image-picker`            | `ImagePickerSheet`.                                                                       |
+| Package                       | Needed by                                                                                 |
+| ----------------------------- | ----------------------------------------------------------------------------------------- |
+| `react-native-web` `>=0.19.0` | Web target only.                                                                          |
+| `@expo/ui`                    | `SelectNative`, `SegmentedControl` (iOS), `DatePicker`, `DateRangePicker`, `BottomSheet`. |
+| `expo-image-picker`           | `ImagePickerSheet`.                                                                       |
+| `expo-web-browser`            | `ExternalLink` in-app browser. Falls back to `Linking.openURL` when missing.              |
 
 When an optional peer is missing, the affected component renders a friendly "install `<peer>`" fallback instead of crashing.
 

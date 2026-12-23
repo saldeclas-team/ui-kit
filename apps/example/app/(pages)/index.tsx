@@ -218,7 +218,7 @@ const COMPONENTS: ComponentItem[] = [
   {
     title: "BottomSheet",
     description:
-      "Modal bottom sheet via @expo/ui — SwiftUI on iOS, Material 3 on Android, vaul on web. Ref-controlled with snap points.",
+      "Modal bottom sheet via @expo/ui — SwiftUI on iOS, Material 3 on Android, HTML dialog on web. Ref-controlled with snap points.",
     href: "/components/bottom-sheet",
     status: "shipped",
   },

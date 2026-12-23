@@ -21,7 +21,7 @@ import { Input } from "ui-kraken";
 | `rightIcon`      | `ReactNode`                                          | —           | Optional trailing icon slot. Consumer brings their own.                                                      |
 | `disabled`       | `boolean`                                            | `false`     | Sets `editable={false}` on the underlying TextInput + dims the surface.                                      |
 | `radius`         | `number \| "none" \| "sm" \| "md" \| "lg" \| "pill"` | `"md"`      | Border radius on the input wrapper.                                                                          |
-| `InputComponent` | `ComponentType<TextInputProps>`                      | `TextInput` | Alternate underlying input. Pass `BottomSheetTextInput` when rendering inside `@gorhom/bottom-sheet`.        |
+| `InputComponent` | `ComponentType<TextInputProps>`                      | `TextInput` | Alternate underlying input. Pass a third-party sheet's text input when rendering inside it.                  |
 | `inputColors`    | `Partial<InputColors>`                               | —           | Per-instance color override. Missing slots fall through to the provider palette.                             |
 | `testID`         | `string`                                             | `"input"`   | Root testID. Sub-elements: `-label`, `-wrapper`, `-input`, `-left-icon`, `-right-icon`, `-helper`, `-error`. |
 
@@ -146,12 +146,18 @@ Per-instance color override:
 />
 ```
 
-Inside a `@gorhom/bottom-sheet`:
+Inside ui-kraken's `<BottomSheet>` no special input is needed — the native sheet handles the keyboard:
 
 ```tsx
-import { BottomSheetTextInput } from "@gorhom/bottom-sheet";
+<BottomSheet ref={sheetRef}>
+  <Input value={x} onChangeText={setX} label="Comment" />
+</BottomSheet>
+```
 
-<Input value={x} onChangeText={setX} label="Comment" InputComponent={BottomSheetTextInput} />;
+Inside a third-party sheet that ships its own text input, pass it through `InputComponent`:
+
+```tsx
+<Input value={x} onChangeText={setX} label="Comment" InputComponent={ThirdPartySheetTextInput} />
 ```
 
 Without the `InputComponent` swap, the keyboard-avoidance behaviour attached to the sheet would not fire on focus and the keyboard would cover the input.

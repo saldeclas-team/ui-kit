@@ -32,8 +32,7 @@ export type SelectBottomSheetColorsInput = Partial<SelectBottomSheetColors>;
 
 /**
  * Sheet snap-point selector. Numbers are treated as pixel heights;
- * strings are treated as percentages ("50%", "85%") — matches the
- * `@gorhom/bottom-sheet` convention.
+ * strings are treated as percentages ("50%", "85%").
  */
 export type SelectBottomSheetSnapPoint = string | number;
 
@@ -82,9 +81,9 @@ export interface SelectBottomSheetProps<Value extends string = string> extends O
   disabledOptions?: Value[];
   /**
    * Snap points for the sheet. Passed straight through to
-   * `@gorhom/bottom-sheet` — see [[SelectBottomSheetSnapPoint]].
-   * Defaults to `["50%"]` — one snap point at half the screen,
-   * enough for ~6-8 options without scroll.
+   * `<BottomSheet>` — see [[SelectBottomSheetSnapPoint]].
+   * Defaults to `["50%", "90%"]` — Android needs two snap points
+   * to open at a partial height.
    */
   snapPoints?: SelectBottomSheetSnapPoint[];
   /** Trigger border radius. Defaults to `"md"`. */

@@ -191,5 +191,5 @@ Delegates the sheet UI to [`<BottomSheet>`](../bottom-sheet/README.md) and the i
 | ---------------- | ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------- |
 | iOS              | ✅ (requires `@expo/ui` + `expo-image-picker`)               | SwiftUI sheet + `launchCameraAsync` / `launchImageLibraryAsync`. Full support.                                    |
 | Android          | ✅ (requires `@expo/ui` + `expo-image-picker`)               | Material 3 sheet + `expo-image-picker`. Full support.                                                             |
-| Web              | ⚠️ (library-only, requires `@expo/ui` + `expo-image-picker`) | vaul sheet + `<input type="file">` via `expo-image-picker`. Camera row hidden.                                    |
+| Web              | ⚠️ (library-only, requires `@expo/ui` + `expo-image-picker`) | HTML dialog sheet + `<input type="file">` via `expo-image-picker`. Camera row hidden.                             |
 | Missing peer dep | ✅ safe fallback                                             | Sheet renders "Install X" hint colored with `cancelText`. App does NOT crash. Dynamic — lists only missing peers. |

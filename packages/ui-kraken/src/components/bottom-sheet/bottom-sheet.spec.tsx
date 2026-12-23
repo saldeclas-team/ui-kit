@@ -58,6 +58,7 @@ jest.mock("./bottom-sheet-body", () => {
         enablePanDownToClose?: boolean;
         enableDynamicSizing?: boolean;
         chromeColors?: { background: string };
+        radius?: number;
         fallback?: React.ReactNode;
       },
       ref: React.Ref<unknown>
@@ -76,6 +77,7 @@ jest.mock("./bottom-sheet-body", () => {
           "data-pan-close": props.enablePanDownToClose,
           "data-dynamic": props.enableDynamicSizing,
           "data-bg": props.chromeColors?.background,
+          "data-radius": props.radius,
         },
         props.children
       );
@@ -99,14 +101,16 @@ const DARK_COLORS: BottomSheetColors = {
   missingPeer: "#F87171",
 };
 
+const RADIUS_TOKENS = { sm: 4, md: 8, lg: 16 };
+
 type MockUIKit = {
   activeTheme: "light" | "dark";
-  tokens: { bottomSheetColors: BottomSheetColors };
+  tokens: { bottomSheetColors: BottomSheetColors; radius: typeof RADIUS_TOKENS };
 };
 
 const mockUseUIKit = jest.fn<MockUIKit, []>(() => ({
   activeTheme: "light",
-  tokens: { bottomSheetColors: LIGHT_COLORS },
+  tokens: { bottomSheetColors: LIGHT_COLORS, radius: RADIUS_TOKENS },
 }));
 
 jest.mock("../../provider/use-ui-kit", () => ({
@@ -119,7 +123,7 @@ describe("BottomSheet (shell)", () => {
   beforeEach(() => {
     mockUseUIKit.mockReturnValue({
       activeTheme: "light",
-      tokens: { bottomSheetColors: LIGHT_COLORS },
+      tokens: { bottomSheetColors: LIGHT_COLORS, radius: RADIUS_TOKENS },
     });
     mockPeerAvailable.mockReturnValue(true);
     Object.values(mockBodyRef).forEach((fn) => (fn as jest.Mock).mockClear());
@@ -224,7 +228,7 @@ describe("BottomSheet (shell)", () => {
   it("uses the dark palette when activeTheme='dark'", async () => {
     mockUseUIKit.mockReturnValue({
       activeTheme: "dark",
-      tokens: { bottomSheetColors: DARK_COLORS },
+      tokens: { bottomSheetColors: DARK_COLORS, radius: RADIUS_TOKENS },
     });
     await render(
       <BottomSheet testID="dr">
@@ -289,16 +293,34 @@ describe("BottomSheet (shell)", () => {
     expect(screen.queryByTestId("dr-body")).toBeNull();
   });
 
-  it("radius prop is accepted (currently unused on native — web-only follow-up)", async () => {
-    // Prop exists in the API for forward-compat + symmetry with
-    // DatePicker; native ignores it (SwiftUI + Material 3 own the
-    // sheet shape). Just verify passing it doesn't crash.
+  it("radius defaults to 'lg', resolved to px from the provider tokens", async () => {
     await render(
+      <BottomSheet testID="dr">
+        <></>
+      </BottomSheet>
+    );
+    expect(screen.getByTestId("dr-body").props["data-radius"]).toBe(RADIUS_TOKENS.lg);
+  });
+
+  it("radius presets and numbers resolve to px before reaching the body", async () => {
+    const { rerender } = await render(
       <BottomSheet testID="dr" radius="pill">
         <></>
       </BottomSheet>
     );
-    expect(screen.getByTestId("dr-body")).toBeTruthy();
+    expect(screen.getByTestId("dr-body").props["data-radius"]).toBe(9999);
+    await rerender(
+      <BottomSheet testID="dr" radius="sm">
+        <></>
+      </BottomSheet>
+    );
+    expect(screen.getByTestId("dr-body").props["data-radius"]).toBe(RADIUS_TOKENS.sm);
+    await rerender(
+      <BottomSheet testID="dr" radius={20}>
+        <></>
+      </BottomSheet>
+    );
+    expect(screen.getByTestId("dr-body").props["data-radius"]).toBe(20);
   });
 
   describe("snapshots", () => {
@@ -322,7 +344,7 @@ describe("BottomSheet (shell)", () => {
     it("dark palette + peer available", async () => {
       mockUseUIKit.mockReturnValue({
         activeTheme: "dark",
-        tokens: { bottomSheetColors: DARK_COLORS },
+        tokens: { bottomSheetColors: DARK_COLORS, radius: RADIUS_TOKENS },
       });
       const rn = jest.requireActual("react-native");
       const React = jest.requireActual("react");

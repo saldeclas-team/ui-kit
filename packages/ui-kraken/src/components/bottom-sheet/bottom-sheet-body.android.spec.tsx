@@ -77,6 +77,7 @@ const DEFAULT_PROPS = {
   snapPoints: ["50%", "90%"] as const,
   enablePanDownToClose: true,
   chromeColors: { background: "#FFFFFF" },
+  radius: 16,
   testID: "bs",
 };
 
@@ -113,16 +114,40 @@ describe("BottomSheetBody.android", () => {
         <></>
       </BottomSheetBody>
     );
-    ref.current?.present(0);
+    ref.current?.present();
     ref.current?.dismiss();
     ref.current?.snapToIndex(1);
     ref.current?.expand();
     ref.current?.collapse();
-    expect(fakeNativeRef.present).toHaveBeenCalledWith(0);
+    expect(fakeNativeRef.present).toHaveBeenCalledTimes(1);
     expect(fakeNativeRef.dismiss).toHaveBeenCalledTimes(1);
     expect(fakeNativeRef.snapToIndex).toHaveBeenCalledWith(1);
     expect(fakeNativeRef.expand).toHaveBeenCalledTimes(1);
     expect(fakeNativeRef.collapse).toHaveBeenCalledTimes(1);
+  });
+
+  it("ref.present(index) opens at that snap point via snapToIndex", async () => {
+    const ref = createRef<BottomSheetBodyRef>();
+    await render(
+      <BottomSheetBody ref={ref} {...DEFAULT_PROPS}>
+        <></>
+      </BottomSheetBody>
+    );
+    ref.current?.present(1);
+    expect(fakeNativeRef.snapToIndex).toHaveBeenCalledWith(1);
+    expect(fakeNativeRef.present).not.toHaveBeenCalled();
+  });
+
+  it("ref.present(0) still goes through snapToIndex, not the no-arg present()", async () => {
+    const ref = createRef<BottomSheetBodyRef>();
+    await render(
+      <BottomSheetBody ref={ref} {...DEFAULT_PROPS}>
+        <></>
+      </BottomSheetBody>
+    );
+    ref.current?.present(0);
+    expect(fakeNativeRef.snapToIndex).toHaveBeenCalledWith(0);
+    expect(fakeNativeRef.present).not.toHaveBeenCalled();
   });
 
   it("renders the fallback when passed", async () => {

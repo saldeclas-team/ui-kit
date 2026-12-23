@@ -28,7 +28,7 @@ export default function BottomSheetScreen() {
   return (
     <Screen
       title="BottomSheet"
-      subtitle="Modal bottom sheet via @expo/ui — SwiftUI on iOS, Material 3 on Android, vaul on web. Ref-controlled."
+      subtitle="Modal bottom sheet via @expo/ui — SwiftUI on iOS, Material 3 on Android, HTML dialog on web. Ref-controlled."
     >
       <Section title="Basic — single snap point (50%)">
         <Button onPress={() => basicRef.current?.present()}>Open sheet</Button>

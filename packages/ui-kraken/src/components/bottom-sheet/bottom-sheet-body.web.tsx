@@ -8,23 +8,21 @@ import type { ExpoUIBottomSheetMethods } from "./expo-ui-bottom-sheet-probe";
 
 /**
  * Web BottomSheet body — renders `@expo/ui/community/bottom-sheet`'s
- * `vaul` drawer. Same source as iOS + Android bodies because
- * `@expo/ui`'s community/bottom-sheet resolves its own per-
- * platform variant internally; split per the
- * `native-bridges-platform-split` rule so future web-only tweaks
- * (custom backdrop opacity, corner radius forwarded to vaul,
- * custom handle color) can land here without touching native.
+ * web sheet, which is built on the HTML `<dialog>` element since
+ * `@expo/ui` 58 (it used `vaul` before).
  *
- * ### Web-specific opportunities (not yet wired)
+ * ### What is web-specific here
  *
- * - `backdrop` / `handle` palette slots exist on `BottomSheetColors`
- *   and could be forwarded to vaul's CSS custom properties here
- *   (vaul supports full theming; iOS + Android use OS-standard
- *   scrim/handle which aren't themable).
- * - Consumer-provided `radius` prop could be applied here as a
- *   CSS `border-radius` on the drawer container.
+ * - **`radius`** — the web sheet applies the whole `backgroundStyle`
+ *   to its panel, so the top corner radius is forwarded here. iOS
+ *   and Android read only `backgroundColor` from that style.
  *
- * Both are documented as follow-ups in the plan doc.
+ * ### Not themable on web
+ *
+ * - **Backdrop** — the dialog draws a fixed scrim
+ *   (`rgba(0, 0, 0, 0.4)`); no prop reaches it.
+ * - **Handle** — its color is derived from the sheet background's
+ *   luminance; no prop reaches it.
  */
 export const BottomSheetBody = forwardRef<BottomSheetBodyRef, BottomSheetBodyProps>(
   function BottomSheetBody(
@@ -36,6 +34,7 @@ export const BottomSheetBody = forwardRef<BottomSheetBodyRef, BottomSheetBodyPro
       onChange,
       onDismiss,
       chromeColors,
+      radius,
       testID,
       fallback,
     },
@@ -50,7 +49,11 @@ export const BottomSheetBody = forwardRef<BottomSheetBodyRef, BottomSheetBodyPro
     useImperativeHandle(
       ref,
       () => ({
-        present: (index) => nativeRef.current?.present(index),
+        // The native `present()` takes no argument and always opens at
+        // the first snap point; `snapToIndex` opens a closed sheet at the
+        // requested one.
+        present: (index) =>
+          index == null ? nativeRef.current?.present() : nativeRef.current?.snapToIndex(index),
         dismiss: () => nativeRef.current?.dismiss(),
         snapToIndex: (index) => nativeRef.current?.snapToIndex(index),
         expand: () => nativeRef.current?.expand(),
@@ -60,8 +63,12 @@ export const BottomSheetBody = forwardRef<BottomSheetBodyRef, BottomSheetBodyPro
     );
 
     const backgroundStyle = useMemo(
-      () => ({ backgroundColor: chromeColors.background }),
-      [chromeColors.background]
+      () => ({
+        backgroundColor: chromeColors.background,
+        borderTopLeftRadius: radius,
+        borderTopRightRadius: radius,
+      }),
+      [chromeColors.background, radius]
     );
 
     if (fallback != null) return <>{fallback}</>;

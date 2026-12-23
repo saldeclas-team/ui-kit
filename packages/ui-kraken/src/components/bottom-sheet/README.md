@@ -1,6 +1,6 @@
 # BottomSheet
 
-Modal bottom sheet with snap points, native backdrop, and swipe-to-dismiss. Ref-controlled (imperative `present() / dismiss()`), pure shell — the consumer puts arbitrary content inside. Wraps [`@expo/ui/community/bottom-sheet`](https://docs.expo.dev/versions/latest/sdk/ui/drop-in-replacements/bottomsheet/), a drop-in replacement for `@gorhom/bottom-sheet` that uses native platform sheets under the hood.
+Modal bottom sheet with snap points, native backdrop, and swipe-to-dismiss. Ref-controlled (imperative `present() / dismiss()`), pure shell — the consumer puts arbitrary content inside. Wraps [`@expo/ui/community/bottom-sheet`](https://docs.expo.dev/versions/latest/sdk/ui/drop-in-replacements/bottomsheet/), which uses native platform sheets under the hood.
 
 Reach for `BottomSheet` for confirmation dialogs, edit-profile forms, action sheets, share menus, or any modal panel that slides from the bottom. For a picker specifically, use [`SelectBottomSheet`](../select-bottom-sheet/README.md).
 
@@ -12,7 +12,7 @@ Same peer as `SelectNative` / `SegmentedControl` / `DatePicker`. No new install 
 
 - **iOS**: SwiftUI `sheet` with detents (the real system sheet).
 - **Android**: Material 3 `ModalBottomSheet` (Compose).
-- **Web**: `vaul` drawer (bundled inside `@expo/ui`, no extra peer).
+- **Web**: HTML `<dialog>` sheet (bundled inside `@expo/ui`, no extra peer).
 
 ## Import
 
@@ -30,7 +30,7 @@ import { BottomSheet, type BottomSheetRef } from "ui-kraken";
 | `onDismiss`            | `() => void`                    | —                | Fires after the sheet fully dismisses.                                                                                                |
 | `enablePanDownToClose` | `boolean`                       | `true`           | Whether swipe-down or backdrop-tap can dismiss the sheet. iOS ties both to this single flag (SwiftUI limitation).                     |
 | `enableDynamicSizing`  | `boolean`                       | `false`          | Fit height to content (ignore snap points). Cannot combine with explicit `snapPoints`.                                                |
-| `radius`               | `BottomSheetRadius`             | `"lg"`           | Corner radius. **Web-only** — iOS + Android use OS-standard shape. Accepted for API symmetry.                                         |
+| `radius`               | `BottomSheetRadius`             | `"lg"`           | Top corner radius. **Web-only** — iOS + Android use the OS-standard shape.                                                            |
 | `bottomSheetColors`    | `Partial<BottomSheetColors>`    | —                | Per-instance color override. 5 slots.                                                                                                 |
 | `testID`               | `string`                        | `"bottom-sheet"` | Root testID. Sub-elements: `-sheet` (native sheet), `-view` (inner container), `-missing-peer` (fallback).                            |
 
@@ -55,8 +55,8 @@ const sheetRef = useRef<BottomSheetRef>(null);
 
 ## Behavior
 
-- **Modal-only presentation.** `@expo/ui`'s bottom-sheet is inherently modal — no inline "persistent peek" (Google Maps-style drawer). For inline sheets, use `@gorhom/bottom-sheet` directly.
-- **Backdrop always present.** Every platform gets a scrim (dark overlay) behind the sheet. iOS + Android use OS-standard scrim (not themable); web (vaul) uses the `backdrop` palette slot.
+- **Modal-only presentation.** `@expo/ui`'s bottom-sheet is inherently modal — no inline "persistent peek" (a sheet pinned over a map with the map still interactive). That pattern needs a different backend and is planned as a separate component.
+- **Backdrop always present.** Every platform draws its own scrim behind the sheet; it is not themable on any platform.
 - **Swipe-to-dismiss + backdrop-tap** both controlled by `enablePanDownToClose` (iOS SwiftUI can't separate them).
 - **Android supports 2 snap states max** — partial (~50%) + expanded. If you pass `["25%", "50%", "90%"]`, the middle one is ignored on Android. iOS + web get the full list.
 - **The sheet re-mounts `<UIKitContext.Provider>` inside its body** defensively — `@expo/ui` uses `Host + RNHostView` which should preserve React context inline, but the ceremony is cheap and shields us if a future `@expo/ui` version switches to a native portal. Same pattern as SelectBottomSheet.
@@ -69,15 +69,15 @@ If you want a sheet that opens at a specific single height on both platforms, us
 
 ## Color model
 
-`bottomSheetColors` — 5 slots. Small palette because native platforms own most sheet chrome (handle indicator, backdrop opacity, corner radius are OS-managed on iOS + Android; only web accepts them fully).
+`bottomSheetColors` — 5 slots. Small palette because the platform owns most sheet chrome: the handle and the scrim are not themable anywhere, and the corner radius only on web.
 
-| Slot          | Paints                                                                                                                             |
-| ------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `background`  | Sheet body background. Android accepts via `containerColor`. iOS ignores (SwiftUI sheet uses system background). Web full support. |
-| `backdrop`    | Scrim behind the sheet. **Web only** — iOS + Android use their OS-native scrim (not themable).                                     |
-| `handle`      | Drag indicator color at the top. **Web only** — iOS + Android render the OS-standard handle.                                       |
-| `divider`     | Optional divider color between sheet body and a consumer-supplied header. Consumers ignore if their layout has no divider.         |
-| `missingPeer` | Text color for the "install `@expo/ui`" fallback hint.                                                                             |
+| Slot          | Paints                                                                                                                      |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `background`  | Sheet body background. Applied on every platform (iOS `presentationBackground`, Android `containerColor`, web panel style). |
+| `backdrop`    | Reserved. `@expo/ui` exposes no scrim color, so every platform draws its own scrim.                                         |
+| `handle`      | Reserved. iOS + Android render the OS-standard handle; web derives it from the background's luminance.                      |
+| `divider`     | Optional divider color between sheet body and a consumer-supplied header. Consumers ignore if their layout has no divider.  |
+| `missingPeer` | Text color for the "install `@expo/ui`" fallback hint.                                                                      |
 
 ### Default palettes
 
@@ -153,21 +153,21 @@ Brand-tinted palette:
 
 ## Notes
 
-- **No `handleComponent` / `backdropComponent` / `backgroundComponent`** — `@expo/ui` doesn't honor custom chrome on native. Consumers who need custom sheet chrome fall back to `@gorhom/bottom-sheet` directly.
-- **No inline (non-modal) variant** — `@expo/ui` is modal-only. Add a follow-up if a real use case surfaces.
+- **No `handleComponent` / `backdropComponent` / `backgroundComponent`** — `@expo/ui` doesn't honor custom chrome on native.
+- **No inline (non-modal) variant** — `@expo/ui` is modal-only; see "Modal-only presentation" above.
 - **Android max 2 snap states** — see behavior note above.
-- **`radius` is currently accepted but not forwarded to web (vaul)** — added for API symmetry with other components; wire-through to vaul is a follow-up.
+- **`radius` applies on web only** — it sets the top corner radius of the web sheet. iOS + Android keep the OS-standard shape.
 - **The Tamagui-in-portal ceremony is cheap insurance** — @expo/ui likely doesn't need it (uses `Host` for context propagation), but keeping the `<UIKitContext.Provider>` re-mount inside the sheet body means we're safe if a future @expo/ui version restructures.
 
 ## Platform support
 
-| Platform         | Status                      | Notes                                                                                        |
-| ---------------- | --------------------------- | -------------------------------------------------------------------------------------------- |
-| iOS              | ✅ (requires `@expo/ui`)    | SwiftUI `sheet` with detents. Backdrop + swipe-to-dismiss handled by SwiftUI.                |
-| Android          | ✅ (requires `@expo/ui`)    | Material 3 `ModalBottomSheet` (Compose). Max 2 snap states (partial + expanded).             |
-| Web              | ✅ (no extra peer required) | vaul drawer (bundled inside `@expo/ui`). Full snap point support + accepts our full palette. |
-| Missing peer dep | ✅ safe fallback            | Renders "Install `@expo/ui`" hint colored with `missingPeer`. The app does NOT crash.        |
+| Platform         | Status                      | Notes                                                                                                         |
+| ---------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| iOS              | ✅ (requires `@expo/ui`)    | SwiftUI `sheet` with detents. Backdrop + swipe-to-dismiss handled by SwiftUI.                                 |
+| Android          | ✅ (requires `@expo/ui`)    | Material 3 `ModalBottomSheet` (Compose). Max 2 snap states (partial + expanded).                              |
+| Web              | ✅ (no extra peer required) | HTML `<dialog>` sheet (bundled inside `@expo/ui`). Full snap point support; honors `background` and `radius`. |
+| Missing peer dep | ✅ safe fallback            | Renders "Install `@expo/ui`" hint colored with `missingPeer`. The app does NOT crash.                         |
 
 ## Related
 
-- [`SelectBottomSheet`](../select-bottom-sheet/README.md) — pre-formatted single-option picker in a bottom sheet. Currently uses `@gorhom/bottom-sheet` directly; scheduled for migration to `@expo/ui/community/bottom-sheet` in a follow-up PR (which will also remove `@gorhom/bottom-sheet` and `react-native-gesture-handler` from ui-kraken's peers).
+- [`SelectBottomSheet`](../select-bottom-sheet/README.md) — pre-formatted single-option picker in a bottom sheet, built on this component.

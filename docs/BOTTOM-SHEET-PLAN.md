@@ -1,5 +1,7 @@
 # BottomSheet — plan (Batch 2 Phase B)
 
+> **Update 2026-12-22 (`@expo/ui` 58):** the web backend is now an HTML `<dialog>` sheet (it replaced `vaul`), `background` is honored on iOS, `radius` is forwarded on web, and the `backdrop` / `handle` slots are reserved because no platform accepts them. The text below is the original design record; see `docs/EXPO-SDK-58-MIGRATION-PLAN.md` section 4 and the component README for the current state.
+
 Draggable modal sheet with snap points, backdrop, and swipe-to-dismiss. Ref-controlled (imperative `present() / dismiss()`), pure shell — the consumer puts arbitrary content inside.
 
 ## Backend

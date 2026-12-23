@@ -57,9 +57,10 @@ export interface InputProps extends Omit<TextInputProps, "style"> {
   radius?: InputRadius;
   /**
    * Alternate `TextInput` implementation. Defaults to RN `TextInput`.
-   * Pass `BottomSheetTextInput` from `@gorhom/bottom-sheet` when the
-   * input renders inside a bottom sheet so the keyboard-avoidance
-   * behaviour attached to that sheet handles focus correctly. Type
+   * Not needed inside ui-kraken's own `<BottomSheet>` — the native
+   * sheet handles the keyboard, so the default works. Pass a
+   * third-party sheet's text input when the input renders inside
+   * that sheet and relies on its keyboard handling. Type
    * widens `ComponentType<TextInputProps>` with a `ref?` slot so
    * consumers can pass either a plain functional component or a
    * `forwardRef`-based one.
