@@ -191,6 +191,16 @@ Every field is optional. Missing slots inherit from the theme. Fallback order at
 - `useCallback` on functions passed to memoized children or into effect deps.
 - Only add `React.memo` after profiling shows a real re-render problem.
 
+### Dependencies
+
+- **Maturity rule.** A package version must be at least **7 days** old before it enters the lockfile. `minimumReleaseAge: 10080` in `pnpm-workspace.yaml` enforces this at install time — do not lower it and do not add `minimumReleaseAgeExclude` entries without the maintainer's sign-off. A new **major** line waits about 8 weeks after its `.0` before adoption.
+- **Expo SDK pins everything.** `react`, `react-native`, `react-native-reanimated`, `react-native-worklets`, `react-native-gesture-handler`, `react-native-screens`, `react-native-safe-area-context`, `react-native-web`, every `expo-*` and `@expo/*` package move together, to the versions the installed `expo` release pins. Never bump one of them on its own. `packages/ui-kraken` devDependencies mirror the versions in `apps/example`.
+- **SDK upgrades are an initiative, not a bump.** Write a plan under `docs/` first (see [`docs/EXPO-SDK-58-MIGRATION-PLAN.md`](./docs/EXPO-SDK-58-MIGRATION-PLAN.md) for the shape), pick the newest `expo` release whose pins all satisfy the maturity rule, then run lint, typecheck, tests, build, `expo-doctor`, a web export and a Storybook web build before the device pass.
+- **`expo-doctor` may list patches as "out of date"** for up to a week after Expo publishes them. That is the maturity rule working; bump them once they have aged.
+- **Routine updates are manual.** Dependabot opens npm PRs for security alerts only (see `.github/dependabot.yml` for why). About once a month: `pnpm outdated -r`, then `npx expo install --check` in `apps/example`, update in one branch named `chore/deps-<what>`, and commit `pnpm-lock.yaml` together with the manifests.
+- **Optional native peers stay external.** Anything loaded through a `try / catch require` probe must be listed in `external` in `packages/ui-kraken/tsup.config.ts` and declared as an optional peer dependency; otherwise it gets bundled into `dist`.
+- **Peer dependency ranges are a public contract.** Widening or narrowing one is a deliberate change with its own changeset, never a side effect of a devDependency bump.
+
 ### Branches
 
 - Format: `<type>/<scope>-<short-verb-phrase>` (all kebab-case, lowercase, ASCII).
@@ -207,7 +217,7 @@ Every field is optional. Missing slots inherit from the theme. Fallback order at
 
 ### Push
 
-- Only the user pushes. Automated tooling never runs `git push` — commit locally and report the SHA + suggested push command instead.
+- **Feature branches:** an AI collaborator pushes its own branch once the work is committed and verified (`git push -u origin <branch>`), then hands over the PR title and body. **The maintainer opens and merges the PR.** Never force-push, and never push a branch you did not create in this session without being asked.
 - **`main` is protected — never push to it directly.** All changes to `main`, without exceptions (feature / fix / doc / chore / one-liner), land via a pull request. GitHub branch protection on `main` blocks direct pushes and force-pushes and enforces the rule for admins too. If a local branch's upstream is set to `origin/main` (from a rename or a `git checkout main && checkout -b`), unset it (`git branch --unset-upstream`) before pushing — otherwise the push tries to fast-forward main and gets rejected.
 - Before every push, verify with `git branch -vv` that the current branch tracks its OWN remote (or has no upstream yet), not `origin/main`.
 

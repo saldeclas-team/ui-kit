@@ -1,164 +1,90 @@
 # Dependabot configuration
 # https://docs.github.com/en/code-security/dependabot/dependabot-version-updates/configuration-options-for-the-dependabot.yml-file
 #
-# Auto-opens **monthly** PRs for outdated dependencies (default day-of-
-# month = 1st, in Dependabot's timezone). Groupings collapse related
-# packages into a single PR to reduce review overhead; ignores skip
-# deps whose updates need coordinated ecosystem decisions (peer deps,
-# Expo SDK majors) and are handled manually.
+# **Scope (since 2026-12-22):**
+#   - npm: **security updates only**. Routine version updates are OFF
+#     (`open-pull-requests-limit: 0`).
+#   - GitHub Actions: monthly version updates, with a 7-day cooldown.
 #
-# **Why monthly, not weekly:**
-#   - Solo maintainer cadence — matches the industry pattern for
-#     small OSS projects (weekly is for teams of 2+ reviewing on
-#     rotation).
-#   - Combined with `minimumReleaseAge` in pnpm-workspace.yaml
-#     (currently 24h, ramping to 7d), bumps that arrive here are
-#     already aged + battle-tested — no rush.
-#   - Security updates are **independent** of this schedule. When
-#     GitHub Security detects a CVE affecting a dependency, Dependabot
-#     opens a security-labeled PR **immediately**, not on the next
-#     monthly run. So slowing routine bumps does NOT slow CVE patches.
-#   - Trade-off: routine feature bumps of deps take up to 30 days
-#     to arrive. Acceptable for a UI library (we do not need cutting-
-#     edge of transitive tooling).
+# **Why npm version updates are off:**
+#   1. Dependabot edits `package.json` but does not regenerate the pnpm 11
+#      lockfile in this workspace, so every npm PR fails
+#      `pnpm install --frozen-lockfile` within seconds and never reaches
+#      lint, tests or Chromatic. Thirteen such PRs piled up between
+#      2026-08 and 2026-10 without one of them being mergeable.
+#   2. Almost every runtime dependency here is pinned by the Expo SDK and
+#      has to move together (`npx expo install --fix`), which is a manual,
+#      coordinated event — not something a bot can do one package at a time.
+#   3. The repo's maturity rule (7 days minimum release age, about 8 weeks
+#      for new majors — see AGENTS.md § Dependencies) is enforced by
+#      `minimumReleaseAge` in pnpm-workspace.yaml at install time, so a
+#      manual update cannot bypass it.
 #
-# To temporarily accelerate to `weekly` for a specific ecosystem
-# (e.g. during a coordinated Expo SDK migration), bump the
-# `schedule.interval` in that update block. Revert after.
+# Routine updates are done by hand; the procedure is in
+# AGENTS.md § Dependencies.
+#
+# **Security updates are unaffected by the limit of 0.** When GitHub
+# detects a vulnerable dependency, Dependabot still opens a PR right away.
+# That PR will also lack a lockfile update, so treat it as an alert: apply
+# the bump locally (`pnpm update <package>`), commit the lockfile, and open
+# a normal PR. The npm entries below have no `ignore` block on purpose —
+# ignore rules would also hide security updates.
+#
+# **Secrets:** workflows triggered by Dependabot PRs cannot read repository
+# secrets. `CODECOV_TOKEN` and `CHROMATIC_PROJECT_TOKEN` must also exist
+# under Settings → Secrets and variables → Dependabot, otherwise the CI and
+# Chromatic jobs fail on Dependabot PRs for reasons unrelated to the bump.
 
 version: 2
 
 updates:
   # -----------------------------------------------------------------
-  # Root workspace — dev deps at the monorepo root.
+  # npm — security updates only (one entry per manifest directory so
+  # security PRs get the right labels and commit prefix).
   # -----------------------------------------------------------------
   - package-ecosystem: "npm"
     directory: "/"
     schedule:
       interval: "monthly"
-    open-pull-requests-limit: 5
+    open-pull-requests-limit: 0
     labels:
       - "dependencies"
     commit-message:
       prefix: "chore(deps)"
-    groups:
-      # Bundle patch + minor for lint / format / commit tooling — low
-      # review cost, changes rarely conflict.
-      dev-tooling:
-        applies-to: version-updates
-        update-types:
-          - "minor"
-          - "patch"
-        patterns:
-          - "@typescript-eslint/*"
-          - "eslint*"
-          - "prettier*"
-          - "@commitlint/*"
-          - "husky"
-          - "lint-staged"
-      # Bundle the changesets tooling — they release in lockstep.
-      changesets:
-        applies-to: version-updates
-        patterns:
-          - "@changesets/*"
 
-  # -----------------------------------------------------------------
-  # packages/ui-kraken — the library published to npm.
-  # -----------------------------------------------------------------
   - package-ecosystem: "npm"
     directory: "/packages/ui-kraken"
     schedule:
       interval: "monthly"
-    open-pull-requests-limit: 5
+    open-pull-requests-limit: 0
     labels:
       - "dependencies"
       - "package:ui-kraken"
     commit-message:
       prefix: "chore(deps)"
-    ignore:
-      # Peer dependency version ranges are coordinated releases with
-      # the RN / Expo / Tamagui ecosystem, not automatic bumps.
-      # Widening a peer range is a semver-meaningful change done by
-      # hand alongside a component or provider update.
-      - dependency-name: "react"
-      - dependency-name: "react-native"
-      - dependency-name: "react-native-reanimated"
-      - dependency-name: "react-native-web"
-      - dependency-name: "tamagui"
-      # React ecosystem devDeps — must stay in lockstep with the
-      # `react` peer-dep version above, otherwise the test renderer
-      # mismatches the runtime and jest fails obscurely.
-      - dependency-name: "react-test-renderer"
-      - dependency-name: "@types/react"
-      # TypeScript major bumps introduce new strict flags and API
-      # changes that surface as type errors across ui-kraken. Migrate
-      # manually alongside a review of the release notes. Patch and
-      # minor bumps still land automatically.
-      - dependency-name: "typescript"
-        update-types:
-          - "version-update:semver-major"
 
-  # -----------------------------------------------------------------
-  # apps/example — the showcase Expo app + Storybook host.
-  # -----------------------------------------------------------------
   - package-ecosystem: "npm"
     directory: "/apps/example"
     schedule:
       interval: "monthly"
-    open-pull-requests-limit: 5
+    open-pull-requests-limit: 0
     labels:
       - "dependencies"
       - "app:example"
     commit-message:
       prefix: "chore(deps)"
-    groups:
-      # Storybook ships ~20 packages in lockstep. Grouping them means
-      # one PR per interval instead of twenty.
-      storybook:
-        applies-to: version-updates
-        patterns:
-          - "storybook"
-          - "@storybook/*"
-    ignore:
-      # Expo SDK bumps involve native module rebuilds and often break
-      # things — a full migration event, not a weekly Dependabot PR.
-      # Handle major bumps manually (patch and minor still land).
-      - dependency-name: "expo"
-        update-types:
-          - "version-update:semver-major"
-      # Everything below is pinned by the current Expo SDK release.
-      # Bumping independently risks version drift + native rebuild
-      # failures + peer-dep incompatibility. Handled as part of
-      # coordinated Expo SDK migration events, not weekly PRs.
-      - dependency-name: "react"
-      - dependency-name: "react-dom"
-      - dependency-name: "react-native"
-      - dependency-name: "react-native-reanimated"
-      - dependency-name: "react-native-web"
-      - dependency-name: "react-native-worklets"
-      - dependency-name: "react-native-gesture-handler"
-      - dependency-name: "react-native-safe-area-context"
-      - dependency-name: "react-native-screens"
-      - dependency-name: "@react-native-async-storage/async-storage"
-      # Every @expo/* and expo-* package ships with the SDK, same
-      # rationale as above.
-      - dependency-name: "@expo/*"
-      - dependency-name: "expo-*"
-      # TypeScript major bumps require manual migration. Patches and
-      # minors still land automatically.
-      - dependency-name: "typescript"
-        update-types:
-          - "version-update:semver-major"
 
   # -----------------------------------------------------------------
   # GitHub Actions — bump action versions monthly. Prevents actions
-  # from silently going stale (e.g. actions/checkout@v7 →
-  # actions/checkout@v8 when it lands).
+  # from silently going stale. The cooldown applies the same 7-day
+  # maturity rule the npm side gets from pnpm.
   # -----------------------------------------------------------------
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
       interval: "monthly"
+    cooldown:
+      default-days: 7
     open-pull-requests-limit: 3
     labels:
       - "dependencies"
@@ -174,5 +100,10 @@ updates:
         update-types:
           - "version-update:semver-major"
       - dependency-name: "codecov/codecov-action"
+        update-types:
+          - "version-update:semver-major"
+      # Publishes to npm through OIDC. A major bump is reviewed by hand
+      # against a dry run, never merged from a bot PR.
+      - dependency-name: "changesets/action"
         update-types:
           - "version-update:semver-major"
