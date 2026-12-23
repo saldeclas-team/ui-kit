@@ -22,6 +22,7 @@ const DEFAULT_PROPS = {
   snapPoints: ["50%", "90%"] as const,
   enablePanDownToClose: true,
   chromeColors: { background: "#FFFFFF" },
+  radius: 16,
   testID: "bs",
 };
 

@@ -4,6 +4,7 @@ exports[`BottomSheet (shell) snapshots dark palette + peer available 1`] = `
 <View
   data-bg="#1C1C1E"
   data-pan-close={true}
+  data-radius={16}
   data-snap-points="["50%","90%"]"
   testID="bottom-sheet-body"
 >
@@ -17,6 +18,7 @@ exports[`BottomSheet (shell) snapshots default light + peer available 1`] = `
 <View
   data-bg="#FFFFFF"
   data-pan-close={true}
+  data-radius={16}
   data-snap-points="["50%","90%"]"
   testID="bottom-sheet-body"
 >

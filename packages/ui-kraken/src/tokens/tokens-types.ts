@@ -430,21 +430,20 @@ export interface DateRangePickerColors {
  * BottomSheet color palette. Slot-based, 5 slots. Small palette
  * because `@expo/ui/community/bottom-sheet` renders the native
  * sheet (SwiftUI sheet on iOS, Material 3 ModalBottomSheet on
- * Android) which OWNS most of its chrome — handle indicator,
- * backdrop opacity, corner radius are OS-managed on native. Web
- * (via vaul) accepts our styles fully.
+ * Android, HTML dialog on web) which OWNS most of its chrome —
+ * handle indicator, scrim and (on native) corner radius.
  *
  * Per-slot platform notes:
  *
- * - **`background`**: sheet body background. Android accepts
- *   this via `containerColor` on `ModalBottomSheet`. iOS ignores
- *   (SwiftUI sheet uses system background — always follows dark
- *   mode). Web full support.
- * - **`backdrop`**: scrim behind the sheet. Web only — iOS and
- *   Android use their OS-native scrim color which is not themable.
- * - **`handle`**: drag indicator color at the top of the sheet.
- *   Web only for now; iOS + Android render the OS-standard
- *   handle (light gray, non-themable).
+ * - **`background`**: sheet body background. Applied on every
+ *   platform: `presentationBackground` on iOS, `containerColor`
+ *   on Android, panel style on web.
+ * - **`backdrop`**: scrim behind the sheet. Reserved — `@expo/ui`
+ *   exposes no scrim color on any platform, so every platform
+ *   draws its own.
+ * - **`handle`**: drag indicator color. Reserved — iOS + Android
+ *   render the OS-standard handle and web derives it from the
+ *   background's luminance.
  * - **`divider`**: optional divider color between sheet body and
  *   a consumer-supplied header. Consumers ignore if their layout
  *   doesn't use a divider.

@@ -1,6 +1,7 @@
 import { forwardRef } from "react";
 
 import { useUIKit } from "../../provider/use-ui-kit";
+import { resolveRadiusNumeric } from "../../utils/radius";
 import { resolvePalette } from "../../utils/resolve-palette";
 import { BottomSheetBody } from "./bottom-sheet-body";
 import { StyledBottomSheetMissingPeer } from "./bottom-sheet-styled";
@@ -43,12 +44,12 @@ const DEFAULT_SNAP_POINTS: readonly (string | number)[] = ["50%", "90%"];
  * actual native sheet render lives in
  * `./bottom-sheet-body.{ios,android,web,tsx}` — Metro picks the
  * right variant at bundle time. `@expo/ui`'s community bottom-
- * sheet already resolves per-platform internally, so today the
- * three bodies are functionally identical — but the split is
- * mandatory per the `native-bridges-platform-split` rule so
- * future per-platform tweaks (iOS haptic feedback, Android
- * predictive back, web CSS overrides for vaul) can land in one
- * file without regressing the others.
+ * sheet already resolves per-platform internally, so the three
+ * bodies are close to identical — the split is mandatory per the
+ * `native-bridges-platform-split` rule so
+ * per-platform differences (the web body forwards `radius`; iOS
+ * and Android cannot) live in one file without regressing the
+ * others.
  *
  * Consumer-side: everything happens through the shell's
  * imperative ref API, so the split is invisible.
@@ -61,13 +62,7 @@ export const BottomSheet = forwardRef<BottomSheetRef, BottomSheetProps>(function
     onDismiss,
     enablePanDownToClose = true,
     enableDynamicSizing,
-    // `radius` is accepted for API symmetry but only web can honor
-    // it via vaul — iOS + Android use the OS-standard sheet shape.
-    // Consumers who care about web-specific corner radius can pass
-    // it; we don't currently forward it to vaul (would need
-    // web-body wiring). Track as follow-up if a real use case
-    // surfaces.
-    radius: _radius,
+    radius = "lg",
     bottomSheetColors,
     testID,
   },
@@ -98,6 +93,9 @@ export const BottomSheet = forwardRef<BottomSheetRef, BottomSheetProps>(function
       enablePanDownToClose={enablePanDownToClose}
       enableDynamicSizing={enableDynamicSizing}
       chromeColors={{ background: palette.background }}
+      // Resolved to px here because the web sheet takes a plain style,
+      // not a Tamagui token. iOS + Android bodies ignore it.
+      radius={resolveRadiusNumeric(radius, tokens.radius)}
       fallback={fallback}
     >
       {children}

@@ -10,9 +10,8 @@ import type { BottomSheetBodyRef } from "./bottom-sheet-body-types";
  * this file. Same shape as `.ios.spec` / `.android.spec`. Even
  * though the three bodies are structurally identical today (all
  * three thin-wrap the same `@expo/ui` component), we keep the
- * split + coverage per the `native-bridges-platform-split` rule
- * so a future web-only tweak (vaul CSS overrides, backdrop /
- * handle palette wiring) has a home + a regression test.
+ * split + coverage per the `native-bridges-platform-split` rule.
+ * The web body is the only one that forwards `radius`.
  */
 
 const fakeNativeRef = {
@@ -42,14 +41,23 @@ function makeFakeNativeBottomSheet() {
     props: {
       children?: React.ReactNode;
       testID?: string;
-      backgroundStyle?: { backgroundColor?: string };
+      backgroundStyle?: {
+        backgroundColor?: string;
+        borderTopLeftRadius?: number;
+        borderTopRightRadius?: number;
+      };
     },
     ref: React.Ref<unknown>
   ) {
     React.useImperativeHandle(ref, () => fakeNativeRef, []);
     return React.createElement(
       rn.View,
-      { testID: props.testID, "data-bg": props.backgroundStyle?.backgroundColor },
+      {
+        testID: props.testID,
+        "data-bg": props.backgroundStyle?.backgroundColor,
+        "data-radius-left": props.backgroundStyle?.borderTopLeftRadius,
+        "data-radius-right": props.backgroundStyle?.borderTopRightRadius,
+      },
       props.children
     );
   });
@@ -80,6 +88,7 @@ const DEFAULT_PROPS = {
   snapPoints: ["50%", "90%"] as const,
   enablePanDownToClose: true,
   chromeColors: { background: "#FFFFFF" },
+  radius: 16,
   testID: "bs",
 };
 
@@ -109,6 +118,17 @@ describe("BottomSheetBody.web", () => {
     expect(screen.getByTestId("bs-sheet").props["data-bg"]).toBe("#ABCDEF");
   });
 
+  it("forwards radius as the top corner radii of the web panel", async () => {
+    await render(
+      <BottomSheetBody {...DEFAULT_PROPS} radius={24}>
+        <></>
+      </BottomSheetBody>
+    );
+    const sheet = screen.getByTestId("bs-sheet");
+    expect(sheet.props["data-radius-left"]).toBe(24);
+    expect(sheet.props["data-radius-right"]).toBe(24);
+  });
+
   it("all ref methods forward to the native ref", async () => {
     const ref = createRef<BottomSheetBodyRef>();
     await render(
@@ -126,6 +146,30 @@ describe("BottomSheetBody.web", () => {
     expect(fakeNativeRef.snapToIndex).toHaveBeenCalledWith(1);
     expect(fakeNativeRef.expand).toHaveBeenCalledTimes(1);
     expect(fakeNativeRef.collapse).toHaveBeenCalledTimes(1);
+  });
+
+  it("ref.present(index) opens at that snap point via snapToIndex", async () => {
+    const ref = createRef<BottomSheetBodyRef>();
+    await render(
+      <BottomSheetBody ref={ref} {...DEFAULT_PROPS}>
+        <></>
+      </BottomSheetBody>
+    );
+    ref.current?.present(1);
+    expect(fakeNativeRef.snapToIndex).toHaveBeenCalledWith(1);
+    expect(fakeNativeRef.present).not.toHaveBeenCalled();
+  });
+
+  it("ref.present(0) still goes through snapToIndex, not the no-arg present()", async () => {
+    const ref = createRef<BottomSheetBodyRef>();
+    await render(
+      <BottomSheetBody ref={ref} {...DEFAULT_PROPS}>
+        <></>
+      </BottomSheetBody>
+    );
+    ref.current?.present(0);
+    expect(fakeNativeRef.snapToIndex).toHaveBeenCalledWith(0);
+    expect(fakeNativeRef.present).not.toHaveBeenCalled();
   });
 
   it("renders the fallback when passed", async () => {

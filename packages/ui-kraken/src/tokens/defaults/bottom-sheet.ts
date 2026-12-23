@@ -3,10 +3,9 @@ import type { BottomSheetColors } from "../tokens-types";
 /**
  * Default light-mode BottomSheet palette. Background mirrors
  * `DEFAULT_LIGHT_SURFACE_COLORS.raised` so a sheet reads flush
- * with raised-elevation cards. Backdrop uses black at 50% opacity
- * (web only — iOS + Android use their OS-native scrim). Handle
- * uses gray-400 to be visible on light backgrounds without
- * competing.
+ * with raised-elevation cards. `backdrop` and `handle` are
+ * reserved: no platform backend accepts them today (see
+ * `BottomSheetColors`).
  */
 export const DEFAULT_LIGHT_BOTTOM_SHEET_COLORS: BottomSheetColors = {
   background: "#FFFFFF",

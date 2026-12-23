@@ -8,8 +8,9 @@ import type { BottomSheetSnapPoint } from "./bottom-sheet-types";
  * the slots the body forwards to the native bridge. Keeping this
  * narrow means the body can change chrome without the shell
  * knowing — and lets future per-platform bodies pick different
- * slots without touching the shell (e.g. web can honor
- * `handle` / `backdrop`; iOS + Android can't).
+ * slots without touching the shell. `@expo/ui` exposes no handle
+ * or backdrop color on any platform today, so only `background`
+ * is forwarded.
  */
 export interface BottomSheetBodyPalette {
   background: string;
@@ -53,6 +54,12 @@ export interface BottomSheetBodyProps {
   onDismiss?: () => void;
   /** Palette slice — currently only `background`. */
   chromeColors: BottomSheetBodyPalette;
+  /**
+   * Top corner radius in px, already resolved from the `radius`
+   * prop. Only the web body applies it; SwiftUI and Material 3 own
+   * the sheet shape on iOS and Android.
+   */
+  radius: number;
   /**
    * Root testID (the body appends its own `-sheet` / `-view`
    * suffixes to match the public testID contract on the shell).

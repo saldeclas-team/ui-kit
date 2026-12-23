@@ -7,9 +7,9 @@ import type { RadiusValue } from "../../utils/radius";
  * Radius scale for the sheet's top corners. Same shape as
  * `DatePickerRadius` — numeric px or token key. Default `"lg"`.
  *
- * NOTE: only applied on web (via vaul). iOS + Android use the
- * OS-standard corner radius (SwiftUI sheet + Material 3 sheet
- * both own their own shape and don't expose a radius prop).
+ * NOTE: only applied on web. iOS + Android use the OS-standard
+ * corner radius (SwiftUI sheet + Material 3 sheet both own their
+ * own shape and don't expose a radius prop).
  */
 export type BottomSheetRadius = RadiusValue;
 
@@ -33,9 +33,7 @@ export type BottomSheetSnapPoint = string | number;
 
 /**
  * Imperative ref API exposed by `<BottomSheet ref={...}>`.
- * Mirrors `@expo/ui/community/bottom-sheet`'s ref (which is
- * itself a superset of `@gorhom/bottom-sheet`'s ref for drop-in
- * compatibility).
+ * Backed by `@expo/ui/community/bottom-sheet`'s ref.
  */
 export interface BottomSheetRef {
   /**

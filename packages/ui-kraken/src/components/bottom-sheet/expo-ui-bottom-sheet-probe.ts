@@ -11,12 +11,12 @@ import type { ComponentType, ReactNode, Ref } from "react";
  */
 
 /**
- * Ref API exposed by `@expo/ui/community/bottom-sheet`. Same
- * shape as `@gorhom/bottom-sheet`'s ref (the drop-in target)
- * plus the `expand` / `collapse` / `close` shortcuts.
+ * Ref API exposed by `@expo/ui/community/bottom-sheet`. `present()`
+ * takes no argument and opens at the first snap point; use
+ * `snapToIndex(index)` to open at a specific one.
  */
 export interface ExpoUIBottomSheetMethods {
-  present: (index?: number) => void;
+  present: () => void;
   dismiss: () => void;
   snapToIndex: (index: number) => void;
   snapToPosition: (position: number | string) => void;
@@ -40,7 +40,16 @@ export interface ExpoUIBottomSheetProps {
   onDismiss?: () => void;
   enablePanDownToClose?: boolean;
   enableDynamicSizing?: boolean;
-  backgroundStyle?: { backgroundColor?: string };
+  /**
+   * iOS and Android read only `backgroundColor` (applied as
+   * `presentationBackground` / `containerColor`). Web applies the
+   * whole style to the sheet panel.
+   */
+  backgroundStyle?: {
+    backgroundColor?: string;
+    borderTopLeftRadius?: number;
+    borderTopRightRadius?: number;
+  };
   handleComponent?: ComponentType<unknown> | null;
   children?: ReactNode;
   testID?: string;

@@ -15,6 +15,11 @@ import type { ExpoUIBottomSheetMethods } from "./expo-ui-bottom-sheet-probe";
  * tweaks (haptic feedback on snap, safe-area insets, size-class
  * handling) can land here without regressing Android.
  *
+ * `chromeColors.background` reaches SwiftUI: `@expo/ui` 58 reads
+ * `backgroundStyle.backgroundColor` and applies it with the
+ * `presentationBackground` modifier. The handle, the scrim and the
+ * corner radius stay OS-managed.
+ *
  * Re-mounts `<UIKitContext.Provider>` inside the sheet body
  * defensively — @expo/ui uses `Host + RNHostView` which should
  * preserve React context inline, but if a future version switches
@@ -45,7 +50,11 @@ export const BottomSheetBody = forwardRef<BottomSheetBodyRef, BottomSheetBodyPro
     useImperativeHandle(
       ref,
       () => ({
-        present: (index) => nativeRef.current?.present(index),
+        // The native `present()` takes no argument and always opens at
+        // the first snap point; `snapToIndex` opens a closed sheet at the
+        // requested one.
+        present: (index) =>
+          index == null ? nativeRef.current?.present() : nativeRef.current?.snapToIndex(index),
         dismiss: () => nativeRef.current?.dismiss(),
         snapToIndex: (index) => nativeRef.current?.snapToIndex(index),
         expand: () => nativeRef.current?.expand(),

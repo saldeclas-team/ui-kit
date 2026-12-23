@@ -52,7 +52,11 @@ export const BottomSheetBody = forwardRef<BottomSheetBodyRef, BottomSheetBodyPro
     useImperativeHandle(
       ref,
       () => ({
-        present: (index) => nativeRef.current?.present(index),
+        // The native `present()` takes no argument and always opens at
+        // the first snap point; `snapToIndex` opens a closed sheet at the
+        // requested one.
+        present: (index) =>
+          index == null ? nativeRef.current?.present() : nativeRef.current?.snapToIndex(index),
         dismiss: () => nativeRef.current?.dismiss(),
         snapToIndex: (index) => nativeRef.current?.snapToIndex(index),
         expand: () => nativeRef.current?.expand(),
