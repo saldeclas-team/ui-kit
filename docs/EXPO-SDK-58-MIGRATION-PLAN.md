@@ -1,7 +1,8 @@
 # Expo SDK 58 migration + BottomSheet backend review — plan
 
 Status: **approved by the maintainer on 2026-12-22**. Phase 1 executed the
-same day (see "Phase 1 — outcome"); Phases 2 and 3 not started.
+same day; Phase 2 followed (see the "outcome" notes in section 5). Phase 3
+not started.
 
 Scope: move the whole monorepo from Expo SDK 57 to Expo SDK 58, adopt the
 dependency versions that ship with it (Reanimated 4.7, Gesture Handler 3,
@@ -42,7 +43,7 @@ replaced in v0.9.x by `@expo/ui/community/bottom-sheet`. What is left:
 | `components/bottom-sheet/bottom-sheet-body.{ios,android,web}.tsx`                  | Three platform bodies, all calling the `@expo/ui` sheet.                                                                                                              |
 | `components/select-bottom-sheet/`, `components/image-picker-sheet/`                | Compose our own `<BottomSheet>`; no direct bridge call.                                                                                                               |
 | `packages/ui-kraken/package.json`                                                  | `@gorhom/bottom-sheet` still declared as an optional peer — **stale**, nothing imports it. `react-native-gesture-handler` optional peer is stale for the same reason. |
-| `apps/example/app/_layout.tsx`                                                     | Still wraps the app in `GestureHandlerRootView` + gorhom `BottomSheetModalProvider` — leftover.                                                                       |
+| `apps/example/app/_layout.tsx`                                                     | Remove `BottomSheetModalProvider` (on-device Storybook mounts its own). `GestureHandlerRootView` stays                                                                |
 | `apps/example/package.json`                                                        | `@gorhom/bottom-sheet ^5.2.14` dependency. Needed only because `@storybook/react-native` lists it as a peer for its on-device UI.                                     |
 | JSDoc / READMEs (`input`, `currency-input`, `select-bottom-sheet`, `bottom-sheet`) | Mention gorhom's `BottomSheetTextInput` and "drop-in" ref shape.                                                                                                      |
 | `packages/ui-kraken/coverage/`                                                     | Stale report still lists a deleted `gorhom-probe.ts` (untracked output, ignore).                                                                                      |
@@ -269,17 +270,22 @@ of `<BottomSheet>`:
 
 ### 4.4 Work in this initiative
 
-Adopt what `@expo/ui` 58 adds (exact prop names to be confirmed against the
-58 types of `community/bottom-sheet` before coding):
+What `@expo/ui` 58.1 actually exposes through `community/bottom-sheet`
+(checked against its shipped types and source, 2026-12-22):
 
-| Gap documented today                                     | SDK 58 addition                        | Change                                                       |
-| -------------------------------------------------------- | -------------------------------------- | ------------------------------------------------------------ |
-| iOS ignores `bottomSheetColors.background`               | `presentationBackground`               | Wire in `bottom-sheet-body.ios.tsx`                          |
-| Android scrim not themable (`backdrop` slot is web-only) | `scrimColor`                           | Wire in `bottom-sheet-body.android.tsx`                      |
-| Android background                                       | `containerColor` / `contentColor`      | Confirm current wiring still applies                         |
-| Hardcoded content inset                                  | `contentPadding`                       | Evaluate exposing or zeroing it                              |
-| Web backend                                              | `vaul` replaced by `<dialog>`          | Re-verify `radius`, `backdrop`, `handle` on web; update docs |
-| Inputs inside a sheet                                    | `BottomSheetTextInput` from `@expo/ui` | Point `inputComponent` docs at it                            |
+| Gap documented before                      | Reality in `@expo/ui` 58.1                                                                                                                             | Change                                                     |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------- |
+| iOS ignores `bottomSheetColors.background` | `backgroundStyle.backgroundColor` is applied with `presentationBackground`                                                                             | No code change — we already pass it. Docs corrected        |
+| `radius` not applied anywhere              | Web applies the whole `backgroundStyle` to its panel                                                                                                   | Web body forwards `radius` as the top corner radii         |
+| `backdrop` slot "web only"                 | No scrim color prop on any platform (`scrimColor` exists only on the low-level Compose `ModalBottomSheet`, which the community sheet does not forward) | Slot documented as reserved                                |
+| `handle` slot "web only"                   | iOS + Android draw the OS handle; web derives it from the background's luminance                                                                       | Slot documented as reserved                                |
+| Web backend                                | `vaul` replaced by an HTML `<dialog>` sheet                                                                                                            | Docs updated                                               |
+| Inputs inside a sheet                      | `BottomSheetTextInput` is a re-export of RN `TextInput`; the native sheet handles the keyboard                                                         | `InputComponent` docs no longer point at gorhom            |
+| `ref.present(index)`                       | Native `present()` takes no argument, so the index was silently dropped                                                                                | Bodies route `present(index)` through `snapToIndex(index)` |
+
+Theming the Android scrim would mean rewriting the Android body on the
+low-level `@expo/ui/jetpack-compose` `ModalBottomSheet`. Not done: it trades
+the maintained community wrapper for our own state handling, for one color.
 
 Remove the gorhom leftovers:
 
@@ -292,8 +298,8 @@ Remove the gorhom leftovers:
 | `bottom-sheet/README.md`, `docs/BOTTOM-SHEET-PLAN.md`                                | Update the per-platform color-slot support table                                                      |
 | `.changeset/*.md`                                                                    | Minor bump (0.11.0): peer cleanup + color slots now honored on iOS / Android                          |
 
-Specs and snapshots for the three sheet components are updated; Chromatic
-baselines change only on web.
+Chromatic baselines are not expected to change: stories render the sheet
+closed.
 
 ---
 
@@ -360,6 +366,14 @@ on-device Storybook, and the _verify_ rows in section 3.
 
 Section 4.4, end to end, with a minor changeset. Starts only after Phase 1
 is merged (it depends on `@expo/ui` 58).
+
+#### Phase 2 — outcome (2026-12-22)
+
+Done as described in 4.4. `ui-kraken` gets a minor changeset: `radius` on
+web, `present(index)` fix, optional peers `@gorhom/bottom-sheet` and
+`react-native-gesture-handler` removed. Verified with lint, typecheck, 1491
+tests and the library build. Device verification is deferred with the rest
+of the initiative.
 
 ### Phase 3 — `chore/deps-tighten-release-age`
 

@@ -76,8 +76,9 @@ export interface CurrencyInputProps extends Omit<
   radius?: CurrencyInputRadius;
   /**
    * Alternate `TextInput` implementation. Defaults to RN `TextInput`.
-   * Pass `BottomSheetTextInput` from `@gorhom/bottom-sheet` when the
-   * input renders inside a bottom sheet.
+   * Not needed inside ui-kraken's own `<BottomSheet>` — the native
+   * sheet handles the keyboard. Pass a third-party sheet's text
+   * input when the input renders inside that sheet.
    */
   InputComponent?: ComponentType<TextInputProps & { ref?: Ref<ComponentRef<typeof TextInput>> }>;
   /**

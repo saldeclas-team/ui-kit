@@ -67,13 +67,12 @@ Two tiers: **required** (installed above with `ui-kraken`) and **optional** (ins
 
 ### Optional (install only when you use the corresponding component)
 
-| Package                            | Needed by                                                                                 |
-| ---------------------------------- | ----------------------------------------------------------------------------------------- |
-| `react-native-web` `>=0.19.0`      | Web target only. Skip if you only ship to iOS + Android.                                  |
-| `@expo/ui` `*`                     | `SelectNative`, `SegmentedControl` (iOS), `DatePicker`, `DateRangePicker`, `BottomSheet`. |
-| `@gorhom/bottom-sheet` `*`         | Provider mount when using the legacy gorhom-backed sheet. Being phased out.               |
-| `react-native-gesture-handler` `*` | Transitive dep of `@gorhom/bottom-sheet` when installed.                                  |
-| `expo-image-picker` `*`            | `ImagePickerSheet`.                                                                       |
+| Package                       | Needed by                                                                                 |
+| ----------------------------- | ----------------------------------------------------------------------------------------- |
+| `react-native-web` `>=0.19.0` | Web target only. Skip if you only ship to iOS + Android.                                  |
+| `@expo/ui` `*`                | `SelectNative`, `SegmentedControl` (iOS), `DatePicker`, `DateRangePicker`, `BottomSheet`. |
+| `expo-image-picker` `*`       | `ImagePickerSheet`.                                                                       |
+| `expo-web-browser` `*`        | `ExternalLink` in-app browser. Falls back to `Linking.openURL` when missing.              |
 
 When a peer is missing, the affected component **does not crash** — it renders a friendly "install `<peer>`" fallback so consumers see what they need at build time.
 
@@ -252,7 +251,7 @@ If a specific prop is intentionally NOT forwarded (like `backgroundColor` — th
 
 ### 4. Missing peer? Graceful fallback
 
-Optional peers (`@expo/ui`, `expo-image-picker`, `@gorhom/bottom-sheet`) are wrapped in a `try / catch require` probe. When the peer isn't installed, the component doesn't crash — it renders a small "install `<peer>`" hint at the callsite. Your build still runs, your app still boots, and the missing dependency is discoverable at the exact place it's needed.
+Optional peers (`@expo/ui`, `expo-image-picker`, `expo-web-browser`) are wrapped in a `try / catch require` probe. When the peer isn't installed, the component doesn't crash — it renders a small "install `<peer>`" hint at the callsite. Your build still runs, your app still boots, and the missing dependency is discoverable at the exact place it's needed.
 
 ## Requirements
 

@@ -24,7 +24,7 @@ import { CurrencyInput } from "ui-kraken";
 | `rightIcon`           | `ReactNode`                                          | —                  | Optional trailing icon (e.g., clear button).                                                                                       |
 | `disabled`            | `boolean`                                            | `false`            | Sets `editable={false}` + dims the surface.                                                                                        |
 | `radius`              | `number \| "none" \| "sm" \| "md" \| "lg" \| "pill"` | `"md"`             | Border radius on the input wrapper.                                                                                                |
-| `InputComponent`      | `ComponentType<TextInputProps>`                      | `TextInput`        | Alternate underlying input. Pass `BottomSheetTextInput` when rendering inside `@gorhom/bottom-sheet`.                              |
+| `InputComponent`      | `ComponentType<TextInputProps>`                      | `TextInput`        | Alternate underlying input. Pass a third-party sheet's text input when rendering inside it.                                        |
 | `currencyInputColors` | `Partial<CurrencyInputColors>`                       | —                  | Per-instance color override. Missing slots fall through to the provider palette.                                                   |
 | `testID`              | `string`                                             | `"currency-input"` | Root testID. Sub-elements: `-label`, `-wrapper`, `-prefix`, `-input`, `-left-icon`, `-right-icon`, `-helper`, `-error`.            |
 
@@ -154,12 +154,18 @@ Per-instance color override:
 />
 ```
 
-Inside a `@gorhom/bottom-sheet`:
+Inside ui-kraken's `<BottomSheet>` no special input is needed — the native sheet handles the keyboard:
 
 ```tsx
-import { BottomSheetTextInput } from "@gorhom/bottom-sheet";
+<BottomSheet ref={sheetRef}>
+  <CurrencyInput value={amount} onChangeValue={setAmount} />
+</BottomSheet>
+```
 
-<CurrencyInput value={amount} onChangeValue={setAmount} InputComponent={BottomSheetTextInput} />;
+Inside a third-party sheet that ships its own text input, pass it through `InputComponent`:
+
+```tsx
+<CurrencyInput value={amount} onChangeValue={setAmount} InputComponent={ThirdPartySheetTextInput} />
 ```
 
 ## Behaviour

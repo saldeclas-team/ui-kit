@@ -26,7 +26,7 @@ import type { SelectBottomSheetProps } from "./select-bottom-sheet-types";
  * Single-choice picker rendered as a trigger + native bottom
  * sheet. Same controlled shape as [[Select]], but the popup is a
  * native platform sheet (SwiftUI on iOS, Material 3 on Android,
- * vaul on web) via our own [[BottomSheet]] wrapper.
+ * HTML dialog on web) via our own [[BottomSheet]] wrapper.
  *
  * ```tsx
  * const [country, setCountry] = useState<Country | null>(null);
@@ -45,18 +45,12 @@ import type { SelectBottomSheetProps } from "./select-bottom-sheet-types";
  * That means:
  *
  * - **Native affordances** on every platform (SwiftUI sheet /
- *   Material 3 sheet / vaul drawer).
+ *   Material 3 sheet / HTML dialog).
  * - **Single peer** — `@expo/ui`, the same one every other
- *   Batch 2 native component uses. `@gorhom/bottom-sheet` and
- *   `react-native-gesture-handler` are NO LONGER required at
- *   runtime.
+ *   Batch 2 native component uses.
  * - **No provider ceremony** — no `<BottomSheetModalProvider>`
  *   at the app root. `<BottomSheet>` handles context (Tamagui
  *   re-mount) internally.
- *
- * Migrated from raw gorhom in the same PR that shipped the
- * general-purpose `<BottomSheet>` — see the CHANGELOG entry for
- * behavioral changes.
  */
 export function SelectBottomSheet<Value extends string = string>({
   options,
@@ -92,8 +86,8 @@ export function SelectBottomSheet<Value extends string = string>({
   const sheetRef = useRef<BottomSheetRef>(null);
   // `open` is trigger-facing state only — controls the chevron
   // (▲ / ▼) and the focused border color. The actual sheet
-  // open/close is driven imperatively via sheetRef so we avoid
-  // gorhom's old useEffect race conditions.
+  // open/close is driven imperatively via sheetRef, so no effect
+  // has to keep the two in sync.
   const [open, setOpen] = useState(false);
 
   const openSheet = useCallback(() => {

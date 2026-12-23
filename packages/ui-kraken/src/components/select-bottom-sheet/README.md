@@ -6,7 +6,7 @@ Contrast with the two sibling variants:
 
 - [`Select`](../select/README.md) — pure JS + RN `Modal`. Zero peer deps. Centered card. Cross-platform consistent.
 - [`SelectNative`](../select-native/README.md) — SwiftUI Menu / Compose DropdownMenu via `@expo/ui`. Fully native affordance.
-- **`SelectBottomSheet`** — native bottom sheet (SwiftUI on iOS, Material 3 on Android, vaul on web) via [`<BottomSheet>`](../bottom-sheet/README.md). Same `@expo/ui` peer as `SelectNative` / `SegmentedControl` / `DatePicker`.
+- **`SelectBottomSheet`** — native bottom sheet (SwiftUI on iOS, Material 3 on Android, HTML dialog on web) via [`<BottomSheet>`](../bottom-sheet/README.md). Same `@expo/ui` peer as `SelectNative` / `SegmentedControl` / `DatePicker`.
 
 All three share the same prop shape (options, value, onChange, label, helper/error, per-option disabled) so you can swap between them by changing the import name.
 
@@ -14,15 +14,13 @@ All three share the same prop shape (options, value, onChange, label, helper/err
 
 SelectBottomSheet composes our own [`<BottomSheet>`](../bottom-sheet/README.md) internally, which wraps `@expo/ui/community/bottom-sheet`. Same peer as our other native components — one install unlocks all of them.
 
-**Migrated from `@gorhom/bottom-sheet`** as of ui-kraken v0.9.x. Consumers upgrading from earlier versions can uninstall `@gorhom/bottom-sheet` and `react-native-gesture-handler` if no other code depends on them — SelectBottomSheet no longer requires either. See the CHANGELOG for the full migration notes.
-
-**When `@expo/ui` is installed**: the trigger opens the native bottom-sheet on press. No provider setup required (unlike gorhom, `@expo/ui`'s sheet uses OS-native modal presentation).
+**When `@expo/ui` is installed**: the trigger opens the native bottom-sheet on press. No provider setup required — `@expo/ui`'s sheet uses OS-native modal presentation.
 
 **When `@expo/ui` is missing**: the trigger renders an inline `"Install \`@expo/ui\` to enable SelectBottomSheet."`hint colored with the`errorText` slot. The trigger is disabled at the accessibility level so screen readers announce it as un-interactive. The app does NOT crash.
 
 ## Provider setup
 
-None required. Unlike the previous `@gorhom/bottom-sheet` backend, `@expo/ui/community/bottom-sheet` uses OS-native modal presentation — no `BottomSheetModalProvider` at the app root, no `GestureHandlerRootView`. Just mount `<UIKitProvider>` as usual and `<SelectBottomSheet>` works.
+None required. `@expo/ui/community/bottom-sheet` uses OS-native modal presentation — no sheet provider at the app root, no `GestureHandlerRootView`. Just mount `<UIKitProvider>` as usual and `<SelectBottomSheet>` works.
 
 ## Import
 
@@ -226,5 +224,5 @@ Delegates 100% to [`<BottomSheet>`](../bottom-sheet/README.md) — see its platf
 | ---------------- | --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
 | iOS              | ✅ (requires `@expo/ui`)    | SwiftUI `sheet` with detents.                                                                                                      |
 | Android          | ✅ (requires `@expo/ui`)    | Material 3 `ModalBottomSheet` (Compose). Max 2 snap states (partial + expanded).                                                   |
-| Web              | ✅ (no extra peer required) | `vaul` drawer (bundled inside `@expo/ui`).                                                                                         |
+| Web              | ✅ (no extra peer required) | HTML `<dialog>` sheet (bundled inside `@expo/ui`).                                                                                 |
 | Missing peer dep | ✅ safe fallback            | Trigger renders "Install `@expo/ui`" hint colored with the `errorText` slot. The app does NOT crash. Trigger is disabled for a11y. |

@@ -4,7 +4,7 @@ Single-choice picker rendered as a trigger + centered modal card. Users tap the 
 
 Contrast with [`MultiSelect`](../multi-select/README.md) and [`RadioGroup`](../radio-group/README.md) — RadioGroup is single-choice with cards always visible (best for ≤5 short options), MultiSelect is multi-choice chips, Select is single-choice hidden behind a trigger (best when the option count is large or when screen space is tight). All three are controlled and generic in the value type so consumers can swap between them with minimal API drift.
 
-Select is the **pure-JS variant** — its backend is `<Modal>` from `react-native` with a centered card panel. Zero peer deps, cross-platform consistent, fully-controllable palette (16 slots). If you prefer a fully native affordance (SwiftUI Menu on iOS, Compose Picker on Android), reach for `SelectNative` (peer dep: `@expo/ui`). If you want a bottom-sheet with drag-to-dismiss, reach for `SelectBottomSheet` (peer dep: `@gorhom/bottom-sheet`).
+Select is the **pure-JS variant** — its backend is `<Modal>` from `react-native` with a centered card panel. Zero peer deps, cross-platform consistent, fully-controllable palette (16 slots). If you prefer a fully native affordance (SwiftUI Menu on iOS, Compose Picker on Android), reach for `SelectNative` (peer dep: `@expo/ui`). If you want a bottom-sheet with drag-to-dismiss, reach for `SelectBottomSheet` (peer dep: `@expo/ui`).
 
 ## Import
 

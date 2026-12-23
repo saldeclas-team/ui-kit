@@ -29,8 +29,8 @@ type InputRef = ComponentRef<typeof TextInput>;
  * overridable per-instance via the `inputColors?` prop.
  *
  * `InputComponent` defaults to RN `TextInput`. Consumers pass an
- * alternate implementation (e.g. `BottomSheetTextInput` from
- * `@gorhom/bottom-sheet`) when the input renders inside a bottom
+ * alternate implementation (e.g. a third-party sheet's text
+ * input) when the input renders inside that kind of bottom
  * sheet.
  */
 export const Input: ForwardRefExoticComponent<InputProps & RefAttributes<InputRef>> = forwardRef<

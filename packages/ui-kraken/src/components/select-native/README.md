@@ -4,7 +4,7 @@ Single-choice picker rendered with the fully-native `@expo/ui` `Picker`. SwiftUI
 
 Contrast with [`Select`](../select/README.md) — Select is the pure-JS variant with an RN `Modal` backend and a fully-controllable palette (16 slots). SelectNative is smaller (7 palette slots — only the wrapper frame + labels are ours; the picker interior is native) and requires the optional `@expo/ui` peer dep. Reach for `Select` when you want cross-platform consistency and full control over every color; reach for `SelectNative` when you want the platform-native look and feel.
 
-For the drag-to-dismiss bottom-sheet variant, reach for [`SelectBottomSheet`](../select-bottom-sheet/README.md) (peer deps: `@gorhom/bottom-sheet` + `react-native-gesture-handler`).
+For the drag-to-dismiss bottom-sheet variant, reach for [`SelectBottomSheet`](../select-bottom-sheet/README.md) (same `@expo/ui` peer).
 
 ## Peer dependency — `@expo/ui`
 
